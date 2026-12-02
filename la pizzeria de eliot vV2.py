@@ -24,14 +24,22 @@ message = ""
 game_over = False
 SEPARACION_PERSONAJES = 8
 musica_activa = False
+volumen = 0.3
 fuego_fondo = None
 os.environ["SDL_VIDEO_CENTERED"] = "1"
+
+def establecer_volumen():
+    music.set_volume(volumen)
+    sounds.touch.set_volume(volumen)
+    sounds.lose.set_volume(volumen)
+    sounds.win.set_volume(volumen)
+
 
 def iniciar_musica():
     global musica_activa
     if musica_activa:
         return
-    music.set_volume(0.35)
+    establecer_volumen()
     music.play("game_loop")
     musica_activa = True
 
@@ -123,6 +131,7 @@ def draw():
     screen.draw.text(f"Tiempo: {time_left}", (10, 10), color="white")
     screen.draw.text(f"Nivel: {nivel}", (150, 10), color="white")
     screen.draw.text(f"Vidas: {vidas}", (280, 10), color="white")
+    screen.draw.text(f"Volumen: {int(volumen * 100)}% (flechas ↑/↓)", (410, 10), color="white")
     screen.draw.text("Presiona R para volver a jugar", center=(WIDTH // 2, HEIGHT -     50), fontsize=28)
 
     for line in lines:
@@ -275,7 +284,15 @@ def reset_game():
 
 
 def on_key_down(key):
-    if key == keys.R and game_over:
+    global volumen
+
+    if key == keys.UP:
+        volumen = min(1.0, round(volumen + 0.05, 2))
+        establecer_volumen()
+    elif key == keys.DOWN:
+        volumen = max(0.0, round(volumen - 0.05, 2))
+        establecer_volumen()
+    elif key == keys.R and game_over:
         reset_game()
 
 
